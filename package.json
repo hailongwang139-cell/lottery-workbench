@@ -1,0 +1,1 @@
+{"description":"四彩种个人彩票工作台（GitHub Pages 单文件站点）","devDependencies":{"@playwright/test":"^1.49.0"},"name":"lottery-workbench","private":true,"scripts":{"test":"playwright test tests/workbench.spec.js"}}

@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>四彩种个人彩票工作台</title>
+  <!-- 2.0 组件：ECharts（Apache-2.0）盈亏可视化 / PapaParse（MIT）CSV 导入导出；CDN 不可用时页面核心功能仍可离线使用 -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -870,6 +873,50 @@
       color: #9f1239;
       border-color: #fecdd3;
     }
+
+    /* ===== 2.0：借鉴 shadcn/ui 设计令牌（CSS 变量）深浅色主题 ===== */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120; --card: #111827; --card-muted: #1e293b;
+      --text: #f1f5f9; --text-sub: #cbd5e1; --text-muted: #94a3b8;
+      --border: #1e293b; --border-strong: #334155;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow-lg: 0 10px 25px rgba(0,0,0,.5);
+    }
+    html[data-theme="dark"] .site-header { background: rgba(17,24,39,.92); border-bottom-color: var(--border); }
+    html[data-theme="dark"] .brand h1, html[data-theme="dark"] .section-title,
+    html[data-theme="dark"] .game-name, html[data-theme="dark"] .link-title,
+    html[data-theme="dark"] .modal-head h3, html[data-theme="dark"] .clock-time { color: var(--text); }
+    html[data-theme="dark"] .btn { background: var(--card-muted); color: var(--text-sub); border-color: var(--border-strong); }
+    html[data-theme="dark"] .btn:hover { background: #273549; }
+    html[data-theme="dark"] .btn-primary { background: #f1f5f9; border-color: #f1f5f9; color: #0f172a; }
+    html[data-theme="dark"] .draw-card, html[data-theme="dark"] .gen-card,
+    html[data-theme="dark"] .checker-result-box { background: var(--card-muted); }
+    html[data-theme="dark"] .draw-card.active { background: #16213a; }
+    html[data-theme="dark"] .countdown-box, html[data-theme="dark"] .clock-date { background: var(--card); color: var(--text-muted); }
+    html[data-theme="dark"] .field-input, html[data-theme="dark"] .field-select { background: var(--card-muted); color: var(--text); border-color: var(--border-strong); }
+    html[data-theme="dark"] .field-label { color: var(--text-sub); }
+    html[data-theme="dark"] .tab-btn { background: var(--card-muted); color: var(--text-muted); }
+    html[data-theme="dark"] .tab-btn.active { background: #f1f5f9; color: #0f172a; }
+    html[data-theme="dark"] thead th { background: var(--card-muted); color: var(--text-muted); }
+    html[data-theme="dark"] tbody tr:hover { background: rgba(30,41,59,.7); }
+    html[data-theme="dark"] .link-card, html[data-theme="dark"] .modal-box { background: var(--card); }
+    html[data-theme="dark"] .notice-banner { background: rgba(120,53,15,.25); color: #fcd34d; }
+    html[data-theme="dark"] .ball-dim { background: #1e293b; color: #94a3b8; border-color: #334155; }
+    html[data-theme="dark"] .pill-miss { background: #1e293b; color: #cbd5e1; }
+    .theme-btn { cursor:pointer; border:1px solid var(--border); background:var(--card-muted); color:var(--text-sub);
+      border-radius:9999px; padding:6px 12px; font-size:12px; }
+    .ledger-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .ledger-tools .field-input, .ledger-tools .field-select { height:34px; padding:0 10px; font-size:13px; }
+    .pager { display:flex; gap:8px; align-items:center; justify-content:flex-end; padding-top:10px; font-size:12px; color:var(--text-muted); }
+    .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
+    @media (min-width:768px){ .stats-grid{grid-template-columns:repeat(4,1fr);} }
+    .stat-card { background:var(--card-muted); border:1px solid var(--border); border-radius:var(--radius-xl); padding:14px; }
+    .stat-label { font-size:12px; color:var(--text-muted); }
+    .stat-value { font-size:20px; font-weight:700; margin-top:4px; color:var(--text); }
+    #pnl-chart { width:100%; height:320px; }
+    .chart-empty { padding:36px 16px; text-align:center; color:var(--text-muted); font-size:13px; }
+    .pnl-pos { color:#059669; font-weight:600; } .pnl-neg { color:#e11d48; font-weight:600; }
+    .backup-note { font-size:12px; color:var(--text-muted); margin-top:10px; line-height:1.6; }
   </style>
 </head>
 <body>
@@ -896,6 +943,7 @@
         <span id="beijing-clock" class="clock-time tabular-nums">--:--:--</span>
         <span id="beijing-date-badge" class="clock-date">加载中...</span>
       </div>
+      <button id="btn-theme" type="button" class="theme-btn" aria-label="切换深浅色主题">深色</button>
     </div>
   </header>
 
@@ -988,6 +1036,8 @@
         </div>
         <div class="btn-row">
           <button id="btn-add-record" type="button" class="btn btn-primary">+ 新增记录</button>
+          <button id="btn-import-csv" type="button" class="btn">导入 CSV</button>
+          <input id="import-csv-file" type="file" accept=".csv,text/csv" hidden />
           <button id="btn-export-csv" type="button" class="btn">导出 CSV</button>
           <button id="btn-reset-data" type="button" class="btn btn-danger-soft">重置</button>
         </div>
@@ -996,6 +1046,15 @@
       <div class="filter-bar">
         <div id="ledger-filters" class="filter-tabs"></div>
         <span id="ledger-count" style="font-size:12px;color:#64748b">共 0 条</span>
+        <div class="ledger-tools">
+          <input id="ledger-search" type="search" class="field-input" placeholder="搜索期号 / 备注 / 号码" aria-label="搜索台账" />
+          <select id="ledger-sort" class="field-select" aria-label="台账排序">
+            <option value="date-desc">日期 ↓</option>
+            <option value="date-asc">日期 ↑</option>
+            <option value="issue-desc">期号 ↓</option>
+            <option value="issue-asc">期号 ↑</option>
+          </select>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -1008,6 +1067,7 @@
               <th>我的参考号</th>
               <th>实际开奖号</th>
               <th>核对结果</th>
+              <th>支出 / 奖金 / 盈亏</th>
               <th>备注</th>
               <th class="td-right">操作</th>
             </tr>
@@ -1015,6 +1075,31 @@
           <tbody id="ledger-tbody"></tbody>
         </table>
       </div>
+      <div class="pager">
+        <button id="btn-page-prev" type="button" class="btn btn-sm">上一页</button>
+        <span id="ledger-page-info">第 1 / 1 页</span>
+        <button id="btn-page-next" type="button" class="btn btn-sm">下一页</button>
+      </div>
+    </section>
+
+
+    <!-- Module 4.5：2.0 复盘图表（ECharts） -->
+    <section aria-labelledby="section-pnl" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 id="section-pnl" class="section-title">支出 · 奖金 · 盈亏复盘</h2>
+          <p class="section-sub">数据来自本地台账；未填金额的记录按 1 注 2 元计支出，奖金只估算固定奖级，浮动奖以实际到账为准可手动改</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">总支出</div><div class="stat-value tabular-nums" id="stat-cost">¥0</div></div>
+        <div class="stat-card"><div class="stat-label">总奖金（固定奖估算）</div><div class="stat-value tabular-nums" id="stat-prize">¥0</div></div>
+        <div class="stat-card"><div class="stat-label">净盈亏</div><div class="stat-value tabular-nums" id="stat-net">¥0</div></div>
+        <div class="stat-card"><div class="stat-label">回本率</div><div class="stat-value tabular-nums" id="stat-return">—</div></div>
+      </div>
+      <div id="pnl-chart" role="img" aria-label="按日支出奖金与累计盈亏图表"></div>
+      <div id="pnl-empty" class="chart-empty" hidden>暂无带参考号的记录。记入台账后，这里会显示支出、奖金和累计盈亏。</div>
+      <p class="backup-note">复盘只做诚实记录，不预测、不提高中奖率；预算纪律以台账实际支出为准。</p>
     </section>
 
     <!-- Module 5 -->
@@ -1083,7 +1168,20 @@
             <line x1="10" y1="14" x2="21" y2="3"></line>
           </svg>
         </a>
+
+        <a href="https://github.com/terry2010/china-lottery-caipiao-data" target="_blank" rel="noopener noreferrer" class="link-card">
+          <div class="link-left">
+            <div class="link-icon link-icon-slate">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>
+            </div>
+            <div>
+              <div class="link-title">历史开奖备用数据源</div>
+              <div class="link-sub">terry2010 · 未核实，不覆盖已核实数据</div>
+            </div>
+          </div>
+        </a>
       </div>
+      <p class="backup-note">备用数据源说明：terry2010/china-lottery-caipiao-data 四彩索引约 22,177 期（2026-12-24 核查，最新期号与已核实数据一致），仅作备用对照；导入前须逐期核对官方公告、期号、日期与字段，授权以仓库为准（README 徽章标 MIT，仓库内未见 LICENSE 文件），不覆盖已核实数据。</p>
     </section>
 
     <footer class="site-footer">
@@ -1133,8 +1231,18 @@
           <label for="form-actual" class="field-label">实际开奖号（可选，开奖后补录）</label>
           <input id="form-actual" type="text" placeholder="留空显示为待开奖" class="field-input tabular-nums" />
         </div>
-        <div>
-          <label for="form-note" class="field-label">备注</label>
+          <div class="modal-row-2">
+            <div>
+              <label for="form-cost" class="field-label">支出（元，留空按 1 注 2 元）</label>
+              <input id="form-cost" type="number" min="0" step="0.01" class="field-input tabular-nums" placeholder="2" />
+            </div>
+            <div>
+              <label for="form-prize" class="field-label">奖金（元，留空估算固定奖）</label>
+              <input id="form-prize" type="number" min="0" step="0.01" class="field-input tabular-nums" placeholder="0" />
+            </div>
+          </div>
+          <div>
+            <label for="form-note" class="field-label">备注</label>
           <input id="form-note" type="text" placeholder="如：机选娱乐 / 历史开奖" class="field-input" />
         </div>
         <div class="modal-actions">
@@ -1538,7 +1646,7 @@
           PL3: generateTicket('PL3'),
           FC3D: generateTicket('FC3D')
         },
-        filter: 'ALL',
+        filter: 'ALL', search: '', sort: 'date-desc', page: 1, pageSize: 10,
         lastPopped: new Set()
       };
       saveState();
@@ -1695,6 +1803,94 @@
         `;
       }
 
+
+      /* ===== 2.0 盈亏口径：金额字段优先，缺省按 1 注 2 元 / 固定奖估算 ===== */
+      const FIXED_PRIZES = {
+        SSQ: { '三等奖': 3000, '四等奖': 200, '五等奖': 10, '六等奖': 5 },
+        DLT: { '三等奖': 10000, '四等奖': 3000, '五等奖': 300, '六等奖': 200, '七等奖': 100, '八等奖': 15, '九等奖': 5 },
+        PL3: { '直选命中': 1040, '组三命中': 346, '组六命中': 173 },
+        FC3D: { '直选命中': 1040, '组三命中': 346, '组六命中': 173 }
+      };
+      function recordCost(r) {
+        const v = Number(r.cost);
+        if (r.cost !== undefined && r.cost !== '' && Number.isFinite(v)) return v;
+        return r.ref ? 2 : 0;
+      }
+      function recordPrize(r) {
+        const v = Number(r.prize);
+        if (r.prize !== undefined && r.prize !== '' && Number.isFinite(v)) return v;
+        if (!r.ref || !r.actual) return 0;
+        const ev = evaluateMatch(r.game, r.ref, r.actual);
+        if (!ev.ok || !ev.isPrize) return 0;
+        return (FIXED_PRIZES[r.game] || {})[ev.tier] || 0; // 浮动奖记 0，以实际到账手动填写为准
+      }
+      function fmtMoney(v) { return '¥' + Number(v || 0).toLocaleString('zh-CN', { maximumFractionDigits: 2 }); }
+
+      let pnlChart = null;
+      function renderPnl() {
+        const rows = state.records.filter(r => recordCost(r) > 0 || recordPrize(r) > 0);
+        const totalCost = rows.reduce((a, r) => a + recordCost(r), 0);
+        const totalPrize = rows.reduce((a, r) => a + recordPrize(r), 0);
+        const net = totalPrize - totalCost;
+        document.getElementById('stat-cost').textContent = fmtMoney(totalCost);
+        document.getElementById('stat-prize').textContent = fmtMoney(totalPrize);
+        const netEl = document.getElementById('stat-net');
+        netEl.textContent = (net > 0 ? '+' : '') + fmtMoney(net).replace('¥-', '-¥');
+        netEl.className = 'stat-value tabular-nums ' + (net >= 0 ? 'pnl-pos' : 'pnl-neg');
+        document.getElementById('stat-return').textContent = totalCost > 0 ? (totalPrize / totalCost * 100).toFixed(1) + '%' : '—';
+        const chartEl = document.getElementById('pnl-chart');
+        const emptyEl = document.getElementById('pnl-empty');
+        if (!rows.length || typeof echarts === 'undefined') {
+          chartEl.hidden = true; emptyEl.hidden = false;
+          emptyEl.textContent = rows.length ? '图表组件加载失败（CDN 不可用），上方汇总数字仍可用。' : '暂无带参考号的记录。记入台账后，这里会显示支出、奖金和累计盈亏。';
+          return;
+        }
+        chartEl.hidden = false; emptyEl.hidden = true;
+        const byDate = {};
+        rows.forEach(r => {
+          byDate[r.date] = byDate[r.date] || { cost: 0, prize: 0 };
+          byDate[r.date].cost += recordCost(r); byDate[r.date].prize += recordPrize(r);
+        });
+        const dates = Object.keys(byDate).sort();
+        let cum = 0; const cumNet = dates.map(d => (cum += byDate[d].prize - byDate[d].cost));
+        const dark = document.documentElement.dataset.theme === 'dark';
+        try {
+        if (!pnlChart) pnlChart = echarts.init(chartEl);
+        pnlChart.setOption({
+          tooltip: { trigger: 'axis' },
+          legend: { data: ['支出', '奖金', '累计盈亏'], textStyle: { color: dark ? '#cbd5e1' : '#334155' } },
+          grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
+          xAxis: { type: 'category', data: dates, axisLabel: { color: dark ? '#94a3b8' : '#64748b' } },
+          yAxis: { type: 'value', axisLabel: { formatter: '¥{value}', color: dark ? '#94a3b8' : '#64748b' },
+                   splitLine: { lineStyle: { color: dark ? '#1e293b' : '#e2e8f0' } } },
+          series: [
+            { name: '支出', type: 'bar', data: dates.map(d => byDate[d].cost), itemStyle: { color: '#e11d48' } },
+            { name: '奖金', type: 'bar', data: dates.map(d => byDate[d].prize), itemStyle: { color: '#059669' } },
+            { name: '累计盈亏', type: 'line', smooth: true, data: cumNet, itemStyle: { color: '#2563eb' } }
+          ]
+        }, true);
+        } catch (e) { chartEl.hidden = true; emptyEl.hidden = false;
+          emptyEl.textContent = '图表渲染失败，上方汇总数字仍可用。'; }
+      }
+      window.addEventListener('resize', () => { if (pnlChart) pnlChart.resize(); });
+
+      /* ===== 2.0 深浅色主题（借鉴 shadcn/ui 设计令牌，本体需 React+Tailwind 构建不引入） ===== */
+      function applyTheme(t) {
+        document.documentElement.dataset.theme = t;
+        document.getElementById('btn-theme').textContent = t === 'dark' ? '浅色' : '深色';
+        try { localStorage.setItem('lottery_workbench_theme', t); } catch (e) {}
+        renderPnl();
+      }
+      (function initTheme() {
+        let t = null;
+        try { t = localStorage.getItem('lottery_workbench_theme'); } catch (e) {}
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        document.getElementById('btn-theme').textContent = t === 'dark' ? '浅色' : '深色';
+      })();
+      document.getElementById('btn-theme').addEventListener('click', () =>
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
       function renderFilters() {
         const tabs = [{ code: 'ALL', label: '全部' }, ...GAME_ORDER.map(c => ({ code: c, label: GAMES[c].name }))];
         document.getElementById('ledger-filters').innerHTML = tabs.map(t =>
@@ -1704,18 +1900,33 @@
 
       function renderLedger() {
         renderFilters();
+        const q = (state.search || '').trim().toLowerCase();
         const filtered = state.records
           .filter(r => state.filter === 'ALL' || r.game === state.filter)
-          .sort((a, b) => b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue));
+          .filter(r => !q || [r.issue, r.note, r.ref, r.actual, (GAMES[r.game] || {}).name]
+            .some(v => String(v || '').toLowerCase().includes(q)))
+          .sort((a, b) => {
+            if (state.sort === 'date-asc') return a.date.localeCompare(b.date) || a.issue.localeCompare(b.issue);
+            if (state.sort === 'issue-desc') return b.issue.localeCompare(a.issue) || b.date.localeCompare(a.date);
+            if (state.sort === 'issue-asc') return a.issue.localeCompare(b.issue) || a.date.localeCompare(b.date);
+            return b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue);
+          });
         document.getElementById('ledger-count').textContent = `共 ${filtered.length} 条`;
+        const pages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+        if (state.page > pages) state.page = pages;
+        document.getElementById('ledger-page-info').textContent = `第 ${state.page} / ${pages} 页`;
+        document.getElementById('btn-page-prev').disabled = state.page <= 1;
+        document.getElementById('btn-page-next').disabled = state.page >= pages;
+        const pageRows = filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
 
         const tbody = document.getElementById('ledger-tbody');
         if (!filtered.length) {
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8">当前筛选下暂无记录，可点击上方「+ 新增记录」或从生成器「记入台账」。</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:28px;color:#94a3b8">当前筛选下暂无记录，可点击上方「+ 新增记录」或从生成器「记入台账」。</td></tr>`;
+          renderPnl();
           return;
         }
 
-        tbody.innerHTML = filtered.map(row => {
+        tbody.innerHTML = pageRows.map(row => {
           const g = GAMES[row.game] || GAMES.SSQ;
           const refParsed = row.ref ? parseTicketString(row.game, row.ref) : null;
           const actualParsed = row.actual ? parseTicketString(row.game, row.actual) : null;
@@ -1741,7 +1952,9 @@
               <td class="tabular-nums" style="color:#475569">${esc(row.date)}</td>
               <td>${row.ref ? (refParsed && !refParsed.error ? renderBallsHtml(row.game, refParsed, { sm: true }) : `<span class="tabular-nums">${esc(row.ref)}</span>`) : `<span style="color:#cbd5e1">-</span>`}</td>
               <td>${row.actual ? (actualParsed && !actualParsed.error ? renderBallsHtml(row.game, actualParsed, { sm: true }) : `<span class="tabular-nums">${esc(row.actual)}</span>`) : `<span style="color:#b45309">待补录</span>`}</td>
-              <td>${checkCell}</td>
+              <td class="tabular-nums" style="font-size:12px;white-space:nowrap">${recordCost(row) || recordPrize(row)
+                ? `支 ${fmtMoney(recordCost(row))}<br>奖 ${fmtMoney(recordPrize(row))}<br><span class="${recordPrize(row) - recordCost(row) >= 0 ? 'pnl-pos' : 'pnl-neg'}">${recordPrize(row) - recordCost(row) >= 0 ? '+' : '-'}${fmtMoney(Math.abs(recordPrize(row) - recordCost(row)))}</span>`
+                : '<span style="color:#cbd5e1">-</span>'}</td>
               <td class="td-note" title="${esc(row.note)}">${esc(row.note || '-')}</td>
               <td class="td-right">
                 <div style="display:inline-flex;gap:6px">
@@ -1753,6 +1966,7 @@
             </tr>
           `;
         }).join('');
+        renderPnl();
       }
 
       function openRecordModal(row = null) {
@@ -1765,6 +1979,8 @@
         document.getElementById('form-ref').value = row ? row.ref : '';
         document.getElementById('form-actual').value = row ? row.actual : '';
         document.getElementById('form-note').value = row ? row.note : '';
+        document.getElementById('form-cost').value = row && row.cost !== undefined ? row.cost : '';
+        document.getElementById('form-prize').value = row && row.prize !== undefined ? row.prize : '';
         document.getElementById('record-modal').classList.add('open');
       }
 
@@ -1773,7 +1989,7 @@
       function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
 
       function exportCsv() {
-        const header = ['彩种代码', '彩种名称', '期号', '日期', '参考号', '实际开奖号', '核对结果', '备注'];
+        const header = ['彩种代码', '彩种名称', '期号', '日期', '参考号', '实际开奖号', '核对结果', '支出', '奖金', '盈亏', '备注'];
         const rows = state.records
           .slice()
           .sort((a, b) => b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue))
@@ -1786,12 +2002,12 @@
             } else if (r.actual) {
               status = '已开奖';
             }
-            return [r.game, g.name, r.issue, r.date, r.ref || '', r.actual || '', status, r.note || ''];
+            return [r.game, g.name, r.issue, r.date, r.ref || '', r.actual || '', status, recordCost(r), recordPrize(r), recordPrize(r) - recordCost(r), r.note || ''];
           });
 
-        const csvContent = '\uFEFF' + [header, ...rows]
-          .map(cols => cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
-          .join('\r\n');
+        const csvContent = '\uFEFF' + (typeof Papa !== 'undefined'
+          ? Papa.unparse([header, ...rows])
+          : [header, ...rows].map(cols => cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n'));
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1802,6 +2018,42 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast('已导出 CSV 台账');
+      }
+
+      /* ===== 2.0 CSV 导入（PapaParse）：校验字段、去重合并，不覆盖已有记录 ===== */
+      function importCsv(file) {
+        if (typeof Papa === 'undefined') { showToast('导入组件加载失败（CDN 不可用）', 'error'); return; }
+        Papa.parse(file, {
+          header: true, skipEmptyLines: true,
+          complete: res => {
+            const nameToCode = { '双色球': 'SSQ', '大乐透': 'DLT', '排列三': 'PL3', '福彩3D': 'FC3D' };
+            const incoming = []; let invalid = 0;
+            (res.data || []).forEach(row => {
+              const game = String(row['彩种代码'] || nameToCode[row['彩种名称']] || '').trim().toUpperCase();
+              const issue = String(row['期号'] || '').trim();
+              const date = String(row['日期'] || '').trim();
+              if (!GAMES[game] || !issue || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { invalid++; return; }
+              const rec = { game, issue, date,
+                ref: String(row['参考号'] || '').trim(),
+                actual: String(row['实际开奖号'] || '').trim(),
+                note: String(row['备注'] || '').trim() };
+              const cost = parseFloat(row['支出']); if (Number.isFinite(cost)) rec.cost = cost;
+              const prize = parseFloat(row['奖金']); if (Number.isFinite(prize)) rec.prize = prize;
+              incoming.push(rec);
+            });
+            const key = r => [r.game, r.issue, r.ref || '', r.actual || ''].join('|');
+            const existing = new Set(state.records.map(key));
+            const fresh = incoming.filter(r => !existing.has(key(r)));
+            const dup = incoming.length - fresh.length;
+            if (!fresh.length) { showToast(`没有可导入的新记录（重复 ${dup} 条，无效 ${invalid} 条）`, 'error'); return; }
+            if (!confirm(`导入 ${fresh.length} 条新记录？重复 ${dup} 条将跳过，无效 ${invalid} 条将忽略。已有记录不会被覆盖。`)) return;
+            fresh.forEach((r, i) => state.records.unshift({ id: `imp-${Date.now()}-${i}`, ...r }));
+            saveState(); state.page = 1;
+            renderClockAndBoard(); renderLedger();
+            showToast(`已导入 ${fresh.length} 条，跳过重复 ${dup} 条`);
+          },
+          error: () => showToast('CSV 解析失败，请检查文件格式', 'error')
+        });
       }
 
       document.getElementById('btn-gen-tonight').addEventListener('click', () => {
@@ -1849,6 +2101,7 @@
             date: bj.dateStr,
             ref: formatTicket(code, state.generated[code]),
             actual: '',
+            cost: 2,
             note: '娱乐参考号（待核对）'
           });
           saveState();
@@ -1879,8 +2132,22 @@
       document.getElementById('ledger-filters').addEventListener('click', e => {
         const btn = e.target.closest('button[data-filter]');
         if (!btn) return;
-        state.filter = btn.dataset.filter;
+        state.filter = btn.dataset.filter; state.page = 1;
         renderLedger();
+      });
+
+      document.getElementById('ledger-search').addEventListener('input', e => {
+        state.search = e.target.value; state.page = 1; renderLedger();
+      });
+      document.getElementById('ledger-sort').addEventListener('change', e => {
+        state.sort = e.target.value; state.page = 1; renderLedger();
+      });
+      document.getElementById('btn-page-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; renderLedger(); } });
+      document.getElementById('btn-page-next').addEventListener('click', () => { state.page++; renderLedger(); });
+      document.getElementById('btn-import-csv').addEventListener('click', () => document.getElementById('import-csv-file').click());
+      document.getElementById('import-csv-file').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) importCsv(e.target.files[0]);
+        e.target.value = '';
       });
 
       document.getElementById('ledger-tbody').addEventListener('click', e => {
@@ -1927,6 +2194,10 @@
           actual: document.getElementById('form-actual').value.trim(),
           note: document.getElementById('form-note').value.trim()
         };
+        const costVal = document.getElementById('form-cost').value;
+        const prizeVal = document.getElementById('form-prize').value;
+        if (costVal !== '') payload.cost = Number(costVal);
+        if (prizeVal !== '') payload.prize = Number(prizeVal);
         if (id) {
           const idx = state.records.findIndex(r => r.id === id);
           if (idx !== -1) state.records[idx] = { ...state.records[idx], ...payload };
