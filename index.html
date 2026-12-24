@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四彩种个人彩票工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --card-muted: #f8fafc;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --radius-xl: 14px;
+      --radius-2xl: 16px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .dot-green {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #10b981;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .clock-time {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .clock-date {
+      display: none;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #fff;
+      color: #475569;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 640px) {
+      .header-inner { padding: 12px 24px; }
+      .brand h1 { font-size: 18px; }
+      .clock-date { display: inline-block; }
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .main-container { padding: 24px 24px 40px; }
+    }
+
+    /* Notice Banner */
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(253, 230, 138, 0.9);
+      background: rgba(255, 251, 235, 0.85);
+      color: #78350f;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 640px) {
+      .section-card { padding: 20px; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .pill-dark {
+      border-radius: 9999px;
+      background: #0f172a;
+      color: #fff;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
+
+    .btn-danger-soft {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+
+    .btn-danger-soft:hover { background: #ffe4e6; }
+
+    .btn-danger {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-danger:hover { background: #be123c; }
+
+    .btn-sm {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Grids */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .board-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .board-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .gen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .gen-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .links-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* Draw Board Card */
+    .draw-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 15px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .draw-card.active {
+      background: #fff;
+      border-color: rgba(15, 23, 42, 0.22);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), var(--shadow-sm);
+    }
+
+    .draw-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .game-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .code-tag {
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .tag-ssq { background: #fff1f2; color: #be123c; }
+    .tag-dlt { background: #fffbeb; color: #b45309; }
+    .tag-pl3 { background: #eef2ff; color: #4338ca; }
+    .tag-fc3d { background: #ecfdf5; color: #047857; }
+
+    .badge-solid-ssq { background: #e11d48; color: #fff; }
+    .badge-solid-dlt { background: #d97706; color: #fff; }
+    .badge-solid-pl3 { background: #4f46e5; color: #fff; }
+    .badge-solid-fc3d { background: #059669; color: #fff; }
+
+    .draw-meta {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-tonight {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-tonight .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #10b981;
+    }
+
+    .status-off {
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .countdown-box {
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      background: #fff;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .countdown-box.upcoming { color: #0f172a; font-weight: 600; }
+    .countdown-box.drawn { color: #047857; font-weight: 500; }
+
+    .draw-latest {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .draw-latest-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    /* Generator Card */
+    .gen-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 14px;
+    }
+
+    .gen-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .gen-balls-wrap {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .gen-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gen-actions .push-right {
+      margin-left: auto;
+    }
+
+    /* Ball Chips */
+    .balls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .balls-row.sm {
+      gap: 4px;
+    }
+
+    .ball-plus {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin: 0 2px;
+    }
+
+    .balls-row.sm .ball-plus {
+      font-size: 10px;
+      margin: 0;
+    }
+
+    .ball-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ball-round { width: 34px; height: 34px; border-radius: 9999px; font-size: 13.5px; }
+    .ball-round-sm { width: 24px; height: 24px; border-radius: 9999px; font-size: 11px; }
+    .ball-tile { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+    .ball-tile-sm { width: 26px; height: 26px; border-radius: 7px; font-size: 12.5px; }
+
+    .ball-red { background: linear-gradient(145deg, #f43f5e, #e11d48); color: #fff; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25); }
+    .ball-blue { background: linear-gradient(145deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+    .ball-amber { background: linear-gradient(145deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25); }
+    .ball-teal { background: linear-gradient(145deg, #14b8a6, #0f766e); color: #fff; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25); }
+    .ball-indigo { background: linear-gradient(145deg, #6366f1, #4338ca); color: #fff; box-shadow: 0 2px 6px rgba(67, 56, 202, 0.22); }
+    .ball-emerald { background: linear-gradient(145deg, #10b981, #047857); color: #fff; box-shadow: 0 2px 6px rgba(4, 120, 87, 0.22); }
+    .ball-dim { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; box-shadow: none; }
+    .ball-unordered { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; box-shadow: none; }
+
+    .ball-hit-ring {
+      box-shadow: 0 0 0 3px #fde047, 0 4px 10px rgba(15, 23, 42, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .ball-pos-col {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ball-pos-label {
+      font-size: 10px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .ball-pop {
+      animation: ballPop 0.24s ease-out;
+    }
+
+    @keyframes ballPop {
+      0% { transform: scale(0.84); opacity: 0.5; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Form Controls */
+    .checker-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .checker-form-grid {
+        grid-template-columns: 1.2fr 2fr 2fr auto;
+        align-items: end;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 3px #e2e8f0;
+    }
+
+    .format-hint {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .checker-result-box {
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 16px;
+    }
+
+    .checker-res-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tier-badge {
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tier-win { background: #059669; color: #fff; }
+    .tier-miss { background: #e2e8f0; color: #334155; }
+
+    .checker-res-cols {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .checker-res-cols { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 9999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: #475569;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; }
+    .tab-btn.active { background: #0f172a; color: #fff; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap::-webkit-scrollbar { height: 6px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    thead {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    th {
+      white-space: nowrap;
+      padding: 10px 12px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      white-space: nowrap;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(248, 250, 252, 0.9); }
+
+    .td-note {
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #64748b;
+    }
+
+    .td-right { text-align: right; }
+
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pill-win { background: #d1fae5; color: #065f46; }
+    .pill-miss { background: #f1f5f9; color: #475569; font-weight: 500; }
+    .pill-wait { background: #fef3c7; color: #92400e; font-weight: 500; }
+
+    /* Quick Links */
+    .link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .link-card:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .link-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .link-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .link-icon-green { background: #d1fae5; color: #047857; }
+    .link-icon-slate { background: #f1f5f9; color: #334155; }
+    .link-icon-blue { background: #dbeafe; color: #1d4ed8; }
+
+    .link-title { font-size: 13.5px; font-weight: 600; color: #0f172a; }
+    .link-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      padding-bottom: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .site-footer p { margin: 4px 0; }
+    .site-footer .sub { color: #94a3b8; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-box.sm { max-width: 360px; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: #f1f5f9; color: #334155; }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #1e293b;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.error {
+      background: #fff1f2;
+      color: #9f1239;
+      border-color: #fecdd3;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3"></circle>
+            <circle cx="16" cy="8" r="3"></circle>
+            <circle cx="8" cy="16" r="3"></circle>
+            <rect x="13" y="13" width="6" height="6" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>四彩种个人彩票工作台</h1>
+          <p>双色球 · 大乐透 · 排列三 · 福彩3D</p>
+        </div>
+      </div>
+
+      <div class="clock-pill">
+        <span class="dot-green"></span>
+        <span>北京时间</span>
+        <span id="beijing-clock" class="clock-time tabular-nums">--:--:--</span>
+        <span id="beijing-date-badge" class="clock-date">加载中...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="notice-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>仅供娱乐参考与记录核对，每期独立随机，不构成预测或中奖保证。理性购彩。</span>
+    </div>
+
+    <!-- Module 1 -->
+    <section aria-labelledby="section-schedule">
+      <div class="section-head">
+        <div>
+          <h2 id="section-schedule" class="section-title">今日开奖看板</h2>
+          <p id="schedule-subtitle" class="section-sub">按北京时间自动高亮今晚开奖彩种</p>
+        </div>
+        <span id="tonight-summary" class="pill-dark">计算中...</span>
+      </div>
+      <div id="draw-board-grid" class="board-grid"></div>
+    </section>
+
+    <!-- Module 2 -->
+    <section aria-labelledby="section-generator" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 id="section-generator" class="section-title">娱乐参考号生成器</h2>
+          <p class="section-sub">每彩种默认生成 1 注独立随机号码，支持复制或直接记入追踪台账</p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-gen-tonight" type="button" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            一键生成今晚全部开奖彩种 1 注
+          </button>
+          <button id="btn-gen-all" type="button" class="btn">重随全部四彩种</button>
+        </div>
+      </div>
+      <div id="generator-grid" class="gen-grid"></div>
+    </section>
+
+    <!-- Module 3 -->
+    <section id="checker-section" aria-labelledby="section-checker" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 id="section-checker" class="section-title">开奖结果核对器</h2>
+          <p class="section-sub">输入参考号与实际开奖号，或点击下方台账任意行的「核对」自动填入</p>
+        </div>
+        <button id="btn-checker-sample" type="button" class="btn">填入当前生成号</button>
+      </div>
+
+      <div class="checker-form-grid">
+        <div>
+          <label for="checker-game" class="field-label">彩种</label>
+          <select id="checker-game" class="field-select">
+            <option value="SSQ">双色球 (SSQ)</option>
+            <option value="DLT">大乐透 (DLT)</option>
+            <option value="PL3">排列三 (PL3)</option>
+            <option value="FC3D">福彩3D (FC3D)</option>
+          </select>
+        </div>
+        <div>
+          <label for="checker-ref" class="field-label">参考号</label>
+          <input id="checker-ref" type="text" class="field-input tabular-nums" placeholder="如：09 10 17 19 29 33 + 12" />
+        </div>
+        <div>
+          <label for="checker-actual" class="field-label">实际开奖号</label>
+          <input id="checker-actual" type="text" class="field-input tabular-nums" placeholder="如：09 10 17 19 29 33 + 12" />
+        </div>
+        <div>
+          <button id="btn-checker-clear" type="button" class="btn" style="height:37px">清空</button>
+        </div>
+      </div>
+
+      <p id="checker-format-hint" class="format-hint"></p>
+      <div id="checker-result" class="checker-result-box"></div>
+    </section>
+
+    <!-- Module 4 -->
+    <section aria-labelledby="section-ledger" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 id="section-ledger" class="section-title">近期开奖与我的追踪台账</h2>
+          <p class="section-sub">已预置 2026 年 12 月近期开奖记录；所有修改自动保存在本地浏览器</p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-add-record" type="button" class="btn btn-primary">+ 新增记录</button>
+          <button id="btn-export-csv" type="button" class="btn">导出 CSV</button>
+          <button id="btn-reset-data" type="button" class="btn btn-danger-soft">重置</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div id="ledger-filters" class="filter-tabs"></div>
+        <span id="ledger-count" style="font-size:12px;color:#64748b">共 0 条</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>彩种</th>
+              <th>期号</th>
+              <th>日期</th>
+              <th>我的参考号</th>
+              <th>实际开奖号</th>
+              <th>核对结果</th>
+              <th>备注</th>
+              <th class="td-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Module 5 -->
+    <section aria-labelledby="section-links">
+      <h2 id="section-links" class="section-title" style="margin-bottom:10px">常用入口快捷栏</h2>
+      <div class="links-grid">
+        <a href="https://docs.google.com/spreadsheets/d/1pIa9TEjLWmhIPN9ub9uDaBsR3uBztxzEJo8y8uQdNEA/edit" target="_blank" rel="noopener noreferrer" class="link-card">
+          <div class="link-left">
+            <div class="link-icon link-icon-green">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="link-title">四彩种检验与回测台账</div>
+              <div class="link-sub">Google 表格</div>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+
+        <a href="https://github.com/hailongwang139-cell/caisuu-research-lab/actions/workflows/daily-four-excel.yml" target="_blank" rel="noopener noreferrer" class="link-card">
+          <div class="link-left">
+            <div class="link-icon link-icon-slate">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 15"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="link-title">caisuu-research-lab</div>
+              <div class="link-sub">GitHub 工作流</div>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+
+        <a href="https://lotto.sina.cn/open" target="_blank" rel="noopener noreferrer" class="link-card">
+          <div class="link-left">
+            <div class="link-icon link-icon-blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                <path d="M18 14h-8"></path>
+                <path d="M15 18h-5"></path>
+                <path d="M10 6h8v4h-8V6Z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="link-title">新浪彩票开奖公告</div>
+              <div class="link-sub">官方公告查询</div>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>仅供娱乐参考与记录核对，每期独立随机，不构成预测或中奖保证。理性购彩。</p>
+      <p class="sub">本文件为纯单页离线版，所有 CSS/JS 已内联；本地记录保存在浏览器 localStorage 中。</p>
+    </footer>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div id="record-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">新增记录</h3>
+        <button id="btn-modal-close" type="button" class="icon-btn" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="record-form" class="modal-form">
+        <input id="form-id" type="hidden" />
+        <div class="modal-row-2">
+          <div>
+            <label for="form-game" class="field-label">彩种</label>
+            <select id="form-game" class="field-select">
+              <option value="SSQ">双色球 (SSQ)</option>
+              <option value="DLT">大乐透 (DLT)</option>
+              <option value="PL3">排列三 (PL3)</option>
+              <option value="FC3D">福彩3D (FC3D)</option>
+            </select>
+          </div>
+          <div>
+            <label for="form-date" class="field-label">日期</label>
+            <input id="form-date" type="date" required class="field-input" />
+          </div>
+        </div>
+        <div>
+          <label for="form-issue" class="field-label">期号</label>
+          <input id="form-issue" type="text" required placeholder="如：2026148" class="field-input tabular-nums" />
+        </div>
+        <div>
+          <label for="form-ref" class="field-label">我的参考号（可选）</label>
+          <input id="form-ref" type="text" placeholder="留空表示仅记录开奖公告" class="field-input tabular-nums" />
+        </div>
+        <div>
+          <label for="form-actual" class="field-label">实际开奖号（可选，开奖后补录）</label>
+          <input id="form-actual" type="text" placeholder="留空显示为待开奖" class="field-input tabular-nums" />
+        </div>
+        <div>
+          <label for="form-note" class="field-label">备注</label>
+          <input id="form-note" type="text" placeholder="如：机选娱乐 / 历史开奖" class="field-input" />
+        </div>
+        <div class="modal-actions">
+          <button id="btn-modal-cancel" type="button" class="btn">取消</button>
+          <button type="submit" class="btn btn-primary">保存记录</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="reset-modal" class="modal-backdrop">
+    <div class="modal-box sm">
+      <h3 style="margin:0;font-size:15px;font-weight:700">重置追踪台账？</h3>
+      <p style="margin:10px 0 16px;font-size:12px;line-height:1.6;color:#475569">此操作会清空当前浏览器中新增/修改的记录，并恢复为预置的 2026 年 12 月近期开奖数据。建议先导出 CSV 备份。</p>
+      <div class="modal-actions">
+        <button id="btn-reset-cancel" type="button" class="btn">取消</button>
+        <button id="btn-reset-confirm" type="button" class="btn btn-danger">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'lottery_workbench_four_games_v1';
+      const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+      const GAMES = {
+        SSQ: {
+          code: 'SSQ',
+          name: '双色球',
+          drawDays: [0, 2, 4],
+          drawHour: 21,
+          drawMinute: 15,
+          drawDaysLabel: '周二 / 周四 / 周日',
+          tagClass: 'tag-ssq',
+          badgeClass: 'badge-solid-ssq',
+          formatHint: '格式：6 个红球(01-33) + 1 个蓝球(01-16)，如 09 10 17 19 29 33 + 12'
+        },
+        DLT: {
+          code: 'DLT',
+          name: '大乐透',
+          drawDays: [1, 3, 6],
+          drawHour: 21,
+          drawMinute: 25,
+          drawDaysLabel: '周一 / 周三 / 周六',
+          tagClass: 'tag-dlt',
+          badgeClass: 'badge-solid-dlt',
+          formatHint: '格式：5 个前区(01-35) + 2 个后区(01-12)，如 02 11 15 21 25 + 02 12'
+        },
+        PL3: {
+          code: 'PL3',
+          name: '排列三',
+          drawDays: [0, 1, 2, 3, 4, 5, 6],
+          drawHour: 21,
+          drawMinute: 25,
+          drawDaysLabel: '每日开奖',
+          tagClass: 'tag-pl3',
+          badgeClass: 'badge-solid-pl3',
+          formatHint: '格式：3 位数字(0-9，按百十个位)，如 6 3 7'
+        },
+        FC3D: {
+          code: 'FC3D',
+          name: '福彩3D',
+          drawDays: [0, 1, 2, 3, 4, 5, 6],
+          drawHour: 21,
+          drawMinute: 15,
+          drawDaysLabel: '每日开奖',
+          tagClass: 'tag-fc3d',
+          badgeClass: 'badge-solid-fc3d',
+          formatHint: '格式：3 位数字(0-9，按百十个位)，如 4 2 7'
+        }
+      };
+
+      const GAME_ORDER = ['SSQ', 'DLT', 'PL3', 'FC3D'];
+
+      const SEED_RECORDS = [
+        { id: 'seed-dlt-26147', game: 'DLT', issue: '26147', date: '2026-12-23', ref: '', actual: '', note: '待开奖 / 待补录' },
+        { id: 'seed-pl3-26343', game: 'PL3', issue: '26343', date: '2026-12-23', ref: '', actual: '6 3 7', note: '官方开奖' },
+        { id: 'seed-fc3d-2026343', game: 'FC3D', issue: '2026343', date: '2026-12-23', ref: '', actual: '4 2 7', note: '官方开奖' },
+        { id: 'seed-ssq-2026147', game: 'SSQ', issue: '2026147', date: '2026-12-22', ref: '', actual: '09 10 17 19 29 33 + 12', note: '官方开奖' },
+        { id: 'seed-pl3-26342', game: 'PL3', issue: '26342', date: '2026-12-22', ref: '', actual: '5 8 9', note: '官方开奖' },
+        { id: 'seed-fc3d-2026342', game: 'FC3D', issue: '2026342', date: '2026-12-22', ref: '', actual: '7 7 0', note: '官方开奖' },
+        { id: 'seed-dlt-26146', game: 'DLT', issue: '26146', date: '2026-12-21', ref: '', actual: '02 11 15 21 25 + 02 12', note: '官方开奖' },
+        { id: 'seed-pl3-26341', game: 'PL3', issue: '26341', date: '2026-12-21', ref: '', actual: '0 5 8', note: '官方开奖' },
+        { id: 'seed-fc3d-2026341', game: 'FC3D', issue: '2026341', date: '2026-12-21', ref: '', actual: '2 5 3', note: '官方开奖' },
+        { id: 'seed-ssq-2026146', game: 'SSQ', issue: '2026146', date: '2026-12-20', ref: '', actual: '02 11 13 15 25 31 + 14', note: '官方开奖' },
+        { id: 'seed-pl3-26340', game: 'PL3', issue: '26340', date: '2026-12-20', ref: '', actual: '8 5 7', note: '官方开奖' },
+        { id: 'seed-fc3d-2026340', game: 'FC3D', issue: '2026340', date: '2026-12-20', ref: '', actual: '1 1 7', note: '官方开奖' },
+        { id: 'seed-dlt-26145', game: 'DLT', issue: '26145', date: '2026-12-19', ref: '', actual: '13 16 17 25 29 + 01 10', note: '官方开奖' }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.records)) return parsed;
+          }
+        } catch (err) {
+          console.warn('读取本地存储失败', err);
+        }
+        return { records: JSON.parse(JSON.stringify(SEED_RECORDS)), generated: null };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            records: state.records,
+            generated: state.generated
+          }));
+        } catch (err) {
+          console.warn('保存本地存储失败', err);
+        }
+      }
+
+      function getBeijingParts(now = new Date()) {
+        const bj = new Date(now.getTime() + 8 * 3600 * 1000);
+        const year = bj.getUTCFullYear();
+        const month = bj.getUTCMonth() + 1;
+        const day = bj.getUTCDate();
+        const weekday = bj.getUTCDay();
+        const hour = bj.getUTCHours();
+        const minute = bj.getUTCMinutes();
+        const second = bj.getUTCSeconds();
+        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const timeStr = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
+        return { year, month, day, weekday, hour, minute, second, dateStr, timeStr };
+      }
+
+      function getCountdownInfo(game, bjParts) {
+        const drawsToday = game.drawDays.includes(bjParts.weekday);
+        const nowSeconds = bjParts.hour * 3600 + bjParts.minute * 60 + bjParts.second;
+        const targetSeconds = game.drawHour * 3600 + game.drawMinute * 60;
+
+        if (drawsToday) {
+          const diff = targetSeconds - nowSeconds;
+          if (diff > 0) {
+            const h = Math.floor(diff / 3600);
+            const m = Math.floor((diff % 3600) / 60);
+            const s = diff % 60;
+            return {
+              drawsToday: true,
+              status: 'upcoming',
+              text: `距开奖 ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+            };
+          }
+          return {
+            drawsToday: true,
+            status: 'drawn',
+            text: `今晚 ${String(game.drawHour).padStart(2, '0')}:${String(game.drawMinute).padStart(2, '0')} 已到开奖时间`
+          };
+        }
+
+        let addDays = 1;
+        while (addDays <= 7) {
+          const nextWd = (bjParts.weekday + addDays) % 7;
+          if (game.drawDays.includes(nextWd)) {
+            const label = addDays === 1 ? '明天' : WEEKDAY_NAMES[nextWd];
+            return {
+              drawsToday: false,
+              status: 'off',
+              text: `下次开奖：${label} ${String(game.drawHour).padStart(2, '0')}:${String(game.drawMinute).padStart(2, '0')}`
+            };
+          }
+          addDays++;
+        }
+        return { drawsToday: false, status: 'off', text: '今日不开奖' };
+      }
+
+      function sampleUnique(max, count) {
+        const pool = [];
+        for (let i = 1; i <= max; i++) pool.push(i);
+        const chosen = [];
+        for (let i = 0; i < count; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          chosen.push(pool.splice(idx, 1)[0]);
+        }
+        return chosen.sort((a, b) => a - b);
+      }
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function generateTicket(gameCode) {
+        if (gameCode === 'SSQ') return { front: sampleUnique(33, 6).map(pad2), back: sampleUnique(16, 1).map(pad2) };
+        if (gameCode === 'DLT') return { front: sampleUnique(35, 5).map(pad2), back: sampleUnique(12, 2).map(pad2) };
+        return { front: [0, 1, 2].map(() => String(Math.floor(Math.random() * 10))), back: [] };
+      }
+
+      function formatTicket(gameCode, ticket) {
+        if (!ticket) return '';
+        if (gameCode === 'SSQ' || gameCode === 'DLT') return `${ticket.front.join(' ')} + ${ticket.back.join(' ')}`;
+        return ticket.front.join(' ');
+      }
+
+      function parseTicketString(gameCode, raw) {
+        const str = (raw || '').trim();
+        if (!str) return null;
+
+        if (gameCode === 'SSQ' || gameCode === 'DLT') {
+          const frontCount = gameCode === 'SSQ' ? 6 : 5;
+          const backCount = gameCode === 'SSQ' ? 1 : 2;
+          const frontMax = gameCode === 'SSQ' ? 33 : 35;
+          const backMax = gameCode === 'SSQ' ? 16 : 12;
+
+          let frontPart = '';
+          let backPart = '';
+          if (str.includes('+')) {
+            const parts = str.split('+');
+            frontPart = parts[0];
+            backPart = parts.slice(1).join(' ');
+          } else {
+            const nums = str.match(/\d+/g) || [];
+            if (nums.length !== frontCount + backCount) return { error: `请输入 ${frontCount} 个前区/红球 + ${backCount} 个后区/蓝球` };
+            frontPart = nums.slice(0, frontCount).join(' ');
+            backPart = nums.slice(frontCount).join(' ');
+          }
+
+          const frontNums = (frontPart.match(/\d+/g) || []).map(Number);
+          const backNums = (backPart.match(/\d+/g) || []).map(Number);
+
+          if (frontNums.length !== frontCount || backNums.length !== backCount) return { error: `数量不匹配：需要 ${frontCount} 个主号 + ${backCount} 个特码` };
+          if (frontNums.some(n => n < 1 || n > frontMax) || backNums.some(n => n < 1 || n > backMax)) return { error: `号码超出范围：主号 01–${pad2(frontMax)}，后区 01–${pad2(backMax)}` };
+          if (new Set(frontNums).size !== frontNums.length || new Set(backNums).size !== backNums.length) return { error: '同一区号码不能重复' };
+
+          return { front: frontNums.map(pad2), back: backNums.map(pad2) };
+        }
+
+        const compact = str.replace(/[^0-9]/g, '');
+        if (compact.length !== 3) return { error: '请输入 3 位数字（0–9），如 6 3 7 或 637' };
+        return { front: compact.split(''), back: [] };
+      }
+
+      function evaluateMatch(gameCode, refStr, actualStr) {
+        const ref = parseTicketString(gameCode, refStr);
+        const actual = parseTicketString(gameCode, actualStr);
+        if (!ref || !actual || ref.error || actual.error) return { ok: false, ref, actual };
+
+        if (gameCode === 'SSQ') {
+          const frontSet = new Set(actual.front);
+          const backSet = new Set(actual.back);
+          const frontHits = ref.front.filter(x => frontSet.has(x));
+          const backHits = ref.back.filter(x => backSet.has(x));
+          const f = frontHits.length;
+          const b = backHits.length;
+          let tier = '未中奖', isPrize = false;
+          if (f === 6 && b === 1) { tier = '一等奖'; isPrize = true; }
+          else if (f === 6 && b === 0) { tier = '二等奖'; isPrize = true; }
+          else if (f === 5 && b === 1) { tier = '三等奖'; isPrize = true; }
+          else if ((f === 5 && b === 0) || (f === 4 && b === 1)) { tier = '四等奖'; isPrize = true; }
+          else if ((f === 4 && b === 0) || (f === 3 && b === 1)) { tier = '五等奖'; isPrize = true; }
+          else if (b === 1 && f <= 2) { tier = '六等奖'; isPrize = true; }
+          return { ok: true, ref, actual, frontHitSet: new Set(frontHits), backHitSet: new Set(backHits), summary: `${f}红 + ${b}蓝`, tier, isPrize };
+        }
+
+        if (gameCode === 'DLT') {
+          const frontSet = new Set(actual.front);
+          const backSet = new Set(actual.back);
+          const frontHits = ref.front.filter(x => frontSet.has(x));
+          const backHits = ref.back.filter(x => backSet.has(x));
+          const f = frontHits.length;
+          const b = backHits.length;
+          let tier = '未中奖', isPrize = false;
+          if (f === 5 && b === 2) { tier = '一等奖'; isPrize = true; }
+          else if (f === 5 && b === 1) { tier = '二等奖'; isPrize = true; }
+          else if (f === 5 && b === 0) { tier = '三等奖'; isPrize = true; }
+          else if (f === 4 && b === 2) { tier = '四等奖'; isPrize = true; }
+          else if (f === 4 && b === 1) { tier = '五等奖'; isPrize = true; }
+          else if (f === 3 && b === 2) { tier = '六等奖'; isPrize = true; }
+          else if (f === 4 && b === 0) { tier = '七等奖'; isPrize = true; }
+          else if ((f === 3 && b === 1) || (f === 2 && b === 2)) { tier = '八等奖'; isPrize = true; }
+          else if ((f === 3 && b === 0) || (f === 1 && b === 2) || (f === 2 && b === 1) || (f === 0 && b === 2)) { tier = '九等奖'; isPrize = true; }
+          return { ok: true, ref, actual, frontHitSet: new Set(frontHits), backHitSet: new Set(backHits), summary: `${f}前 + ${b}后`, tier, isPrize };
+        }
+
+        const exactMask = ref.front.map((d, idx) => d === actual.front[idx]);
+        const exactCount = exactMask.filter(Boolean).length;
+        const counts = {};
+        actual.front.forEach(d => { counts[d] = (counts[d] || 0) + 1; });
+        const unorderedMask = ref.front.map(d => {
+          if (counts[d] > 0) { counts[d]--; return true; }
+          return false;
+        });
+        const unorderedCount = unorderedMask.filter(Boolean).length;
+        const uniqueActualCount = new Set(actual.front).size;
+
+        let tier = '未命中直/组选', isPrize = false;
+        if (exactCount === 3) { tier = '直选命中'; isPrize = true; }
+        else if (unorderedCount === 3) {
+          if (uniqueActualCount === 2) { tier = '组三命中'; isPrize = true; }
+          else if (uniqueActualCount === 3) { tier = '组六命中'; isPrize = true; }
+          else { tier = '豹子一致（直选）'; isPrize = true; }
+        }
+        return { ok: true, ref, actual, exactMask, unorderedMask, exactCount, unorderedCount, summary: `直选 ${exactCount}/3 · 不计顺序 ${unorderedCount}/3`, tier, isPrize };
+      }
+
+      function renderBallsHtml(gameCode, parsed, options = {}) {
+        if (!parsed || parsed.error) return '';
+        const sm = Boolean(options.sm);
+        const popClass = options.pop ? ' ball-pop' : '';
+        const roundCls = sm ? 'ball-round-sm' : 'ball-round';
+        const tileCls = sm ? 'ball-tile-sm' : 'ball-tile';
+        const rowCls = sm ? 'balls-row sm' : 'balls-row';
+
+        if (gameCode === 'SSQ') {
+          const reds = parsed.front.map(n => {
+            const isHit = options.frontHitSet ? options.frontHitSet.has(n) : true;
+            const cls = options.frontHitSet ? (isHit ? 'ball-red ball-hit-ring' : 'ball-dim') : 'ball-red';
+            return `<span class="ball-chip ${roundCls} ${cls}${popClass}">${n}</span>`;
+          }).join('');
+          const blues = parsed.back.map(n => {
+            const isHit = options.backHitSet ? options.backHitSet.has(n) : true;
+            const cls = options.backHitSet ? (isHit ? 'ball-blue ball-hit-ring' : 'ball-dim') : 'ball-blue';
+            return `<span class="ball-chip ${roundCls} ${cls}${popClass}">${n}</span>`;
+          }).join('');
+          return `<div class="${rowCls}">${reds}<span class="ball-plus">+</span>${blues}</div>`;
+        }
+
+        if (gameCode === 'DLT') {
+          const fronts = parsed.front.map(n => {
+            const isHit = options.frontHitSet ? options.frontHitSet.has(n) : true;
+            const cls = options.frontHitSet ? (isHit ? 'ball-amber ball-hit-ring' : 'ball-dim') : 'ball-amber';
+            return `<span class="ball-chip ${roundCls} ${cls}${popClass}">${n}</span>`;
+          }).join('');
+          const backs = parsed.back.map(n => {
+            const isHit = options.backHitSet ? options.backHitSet.has(n) : true;
+            const cls = options.backHitSet ? (isHit ? 'ball-teal ball-hit-ring' : 'ball-dim') : 'ball-teal';
+            return `<span class="ball-chip ${roundCls} ${cls}${popClass}">${n}</span>`;
+          }).join('');
+          return `<div class="${rowCls}">${fronts}<span class="ball-plus">+</span>${backs}</div>`;
+        }
+
+        const baseCls = gameCode === 'PL3' ? 'ball-indigo' : 'ball-emerald';
+        const posLabels = ['百', '十', '个'];
+        const tiles = parsed.front.map((n, idx) => {
+          let cls = baseCls;
+          if (options.exactMask) {
+            if (options.exactMask[idx]) cls = `${baseCls} ball-hit-ring`;
+            else if (options.unorderedMask && options.unorderedMask[idx]) cls = 'ball-unordered';
+            else cls = 'ball-dim';
+          }
+          const label = options.showPos ? `<span class="ball-pos-label">${posLabels[idx]}</span>` : '';
+          return `<div class="ball-pos-col"><span class="ball-chip ${tileCls} ${cls}${popClass}">${n}</span>${label}</div>`;
+        }).join('');
+        return `<div class="${rowCls}">${tiles}</div>`;
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg || '已复制')).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || '已复制');
+        } catch (err) {
+          showToast('复制失败，请手动选中复制', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast${type === 'error' ? ' error' : ''}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2200);
+      }
+
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      const saved = loadState();
+      const state = {
+        records: saved.records,
+        generated: saved.generated || {
+          SSQ: generateTicket('SSQ'),
+          DLT: generateTicket('DLT'),
+          PL3: generateTicket('PL3'),
+          FC3D: generateTicket('FC3D')
+        },
+        filter: 'ALL',
+        lastPopped: new Set()
+      };
+      saveState();
+
+      function getLatestDraw(gameCode) {
+        const list = state.records
+          .filter(r => r.game === gameCode && r.actual && r.actual.trim())
+          .sort((a, b) => b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue));
+        return list[0] || null;
+      }
+
+      function estimateNextIssue(gameCode) {
+        const all = state.records
+          .filter(r => r.game === gameCode)
+          .sort((a, b) => b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue));
+        if (!all.length) return '';
+        const latest = all[0].issue;
+        if (!/^\d+$/.test(latest)) return latest;
+        return String(BigInt(latest) + 1n).padStart(latest.length, '0');
+      }
+
+      function renderClockAndBoard() {
+        const bj = getBeijingParts();
+        document.getElementById('beijing-clock').textContent = bj.timeStr;
+        const wdName = WEEKDAY_NAMES[bj.weekday];
+        document.getElementById('beijing-date-badge').textContent = `${bj.dateStr} ${wdName}`;
+
+        const tonightGames = GAME_ORDER.filter(code => GAMES[code].drawDays.includes(bj.weekday));
+        document.getElementById('schedule-subtitle').textContent = `当前北京日期：${bj.dateStr}（${wdName}）`;
+        document.getElementById('tonight-summary').textContent = `今晚开奖 ${tonightGames.length} 个彩种`;
+
+        document.getElementById('draw-board-grid').innerHTML = GAME_ORDER.map(code => {
+          const g = GAMES[code];
+          const info = getCountdownInfo(g, bj);
+          const latest = getLatestDraw(code);
+          const latestParsed = latest ? parseTicketString(code, latest.actual) : null;
+
+          const statusBadge = info.drawsToday
+            ? `<span class="status-badge status-tonight"><span class="dot"></span>今晚开奖</span>`
+            : `<span class="status-badge status-off">今日不开奖</span>`;
+
+          return `
+            <div class="draw-card${info.drawsToday ? ' active' : ''}">
+              <div>
+                <div class="draw-card-top">
+                  <div>
+                    <div class="game-name-row">
+                      <span class="game-name">${g.name}</span>
+                      <span class="code-tag ${g.tagClass}">${g.code}</span>
+                    </div>
+                    <p class="draw-meta">${g.drawDaysLabel} · ${String(g.drawHour).padStart(2, '0')}:${String(g.drawMinute).padStart(2, '0')}</p>
+                  </div>
+                  ${statusBadge}
+                </div>
+                <div class="countdown-box tabular-nums ${info.status}">${info.text}</div>
+              </div>
+              <div class="draw-latest">
+                ${latest ? `
+                  <div class="draw-latest-head">
+                    <span>最新开奖 ${esc(latest.issue)}</span>
+                    <span class="tabular-nums">${esc(latest.date.slice(5))}</span>
+                  </div>
+                  ${latestParsed && !latestParsed.error ? renderBallsHtml(code, latestParsed, { sm: true }) : `<span style="font-size:12px;color:#64748b">${esc(latest.actual)}</span>`}
+                ` : `<span style="font-size:12px;color:#94a3b8">暂无近期开奖</span>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderGenerator() {
+        const bj = getBeijingParts();
+        document.getElementById('generator-grid').innerHTML = GAME_ORDER.map(code => {
+          const g = GAMES[code];
+          const ticket = state.generated[code];
+          const drawsToday = g.drawDays.includes(bj.weekday);
+          const pop = state.lastPopped.has(code);
+
+          return `
+            <div class="gen-card">
+              <div class="gen-card-top">
+                <div class="game-name-row">
+                  <span class="code-tag ${g.badgeClass}" style="padding:3px 8px;font-size:12px;border-radius:7px">${g.name}</span>
+                  ${drawsToday ? '<span class="status-badge status-tonight" style="font-size:10px;padding:2px 6px">今晚</span>' : ''}
+                </div>
+                <span style="font-size:11px;color:#94a3b8">1 注独立随机</span>
+              </div>
+              <div class="gen-balls-wrap">
+                ${renderBallsHtml(code, ticket, { pop })}
+              </div>
+              <div class="gen-actions">
+                <button data-action="reroll" data-game="${code}" type="button" class="btn">重随</button>
+                <button data-action="copy" data-game="${code}" type="button" class="btn">复制</button>
+                <button data-action="track" data-game="${code}" type="button" class="btn btn-primary push-right">记入台账</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        state.lastPopped.clear();
+      }
+
+      function renderChecker() {
+        const gameCode = document.getElementById('checker-game').value;
+        const refVal = document.getElementById('checker-ref').value;
+        const actualVal = document.getElementById('checker-actual').value;
+        document.getElementById('checker-format-hint').textContent = GAMES[gameCode].formatHint;
+        const resultEl = document.getElementById('checker-result');
+
+        if (!refVal.trim() && !actualVal.trim()) {
+          resultEl.innerHTML = `<div style="text-align:center;font-size:12px;color:#64748b">输入「参考号」与「实际开奖号」后将自动高亮命中并判断奖级。</div>`;
+          return;
+        }
+
+        const res = evaluateMatch(gameCode, refVal, actualVal);
+        if (!res.ok) {
+          const errs = [];
+          if (refVal.trim() && res.ref && res.ref.error) errs.push(`参考号：${res.ref.error}`);
+          if (actualVal.trim() && res.actual && res.actual.error) errs.push(`实际开奖号：${res.actual.error}`);
+          resultEl.innerHTML = errs.length
+            ? `<div style="font-size:12px;font-weight:500;color:#e11d48">${errs.map(esc).join('；')}</div>`
+            : `<div style="text-align:center;font-size:12px;color:#64748b">请继续填写${!refVal.trim() ? '「参考号」' : '「实际开奖号」'}以完成核对。</div>`;
+          return;
+        }
+
+        const refHtml = (gameCode === 'SSQ' || gameCode === 'DLT')
+          ? renderBallsHtml(gameCode, res.ref, { frontHitSet: res.frontHitSet, backHitSet: res.backHitSet })
+          : renderBallsHtml(gameCode, res.ref, { exactMask: res.exactMask, unorderedMask: res.unorderedMask, showPos: true });
+        const actualHtml = (gameCode === 'SSQ' || gameCode === 'DLT')
+          ? renderBallsHtml(gameCode, res.actual)
+          : renderBallsHtml(gameCode, res.actual, { showPos: true });
+        const legend = (gameCode === 'PL3' || gameCode === 'FC3D')
+          ? '高亮金圈表示按位完全一致（直选位命中）；浅琥珀色表示号码相同但位置不同（组选参考）。'
+          : '高亮金圈表示命中号码，灰色表示未命中。';
+
+        resultEl.innerHTML = `
+          <div class="checker-res-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="tier-badge ${res.isPrize ? 'tier-win' : 'tier-miss'}">${esc(res.tier)}</span>
+              <span class="tabular-nums" style="font-size:14px;font-weight:600;color:#0f172a">${esc(res.summary)}</span>
+            </div>
+            <span style="font-size:11px;color:#64748b">${GAMES[gameCode].name} 基础规则核对</span>
+          </div>
+          <div class="checker-res-cols">
+            <div>
+              <div style="font-size:12px;font-weight:500;color:#64748b;margin-bottom:6px">参考号（命中已高亮）</div>
+              ${refHtml}
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:500;color:#64748b;margin-bottom:6px">实际开奖号</div>
+              ${actualHtml}
+            </div>
+          </div>
+          <p style="margin:10px 0 0;font-size:11px;color:#64748b">${legend}</p>
+        `;
+      }
+
+      function renderFilters() {
+        const tabs = [{ code: 'ALL', label: '全部' }, ...GAME_ORDER.map(c => ({ code: c, label: GAMES[c].name }))];
+        document.getElementById('ledger-filters').innerHTML = tabs.map(t =>
+          `<button data-filter="${t.code}" type="button" class="tab-btn${state.filter === t.code ? ' active' : ''}">${t.label}</button>`
+        ).join('');
+      }
+
+      function renderLedger() {
+        renderFilters();
+        const filtered = state.records
+          .filter(r => state.filter === 'ALL' || r.game === state.filter)
+          .sort((a, b) => b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue));
+        document.getElementById('ledger-count').textContent = `共 ${filtered.length} 条`;
+
+        const tbody = document.getElementById('ledger-tbody');
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8">当前筛选下暂无记录，可点击上方「+ 新增记录」或从生成器「记入台账」。</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(row => {
+          const g = GAMES[row.game] || GAMES.SSQ;
+          const refParsed = row.ref ? parseTicketString(row.game, row.ref) : null;
+          const actualParsed = row.actual ? parseTicketString(row.game, row.actual) : null;
+
+          let checkCell = `<span style="color:#cbd5e1">-</span>`;
+          if (row.ref && row.actual) {
+            const ev = evaluateMatch(row.game, row.ref, row.actual);
+            if (ev.ok) {
+              checkCell = ev.isPrize
+                ? `<span class="mini-pill pill-win">${esc(ev.tier)}</span>`
+                : `<span class="mini-pill pill-miss">${esc(ev.summary)}</span>`;
+            } else {
+              checkCell = `<span style="color:#e11d48;font-size:11px">格式待检查</span>`;
+            }
+          } else if (!row.actual) {
+            checkCell = `<span class="mini-pill pill-wait">待开奖</span>`;
+          }
+
+          return `
+            <tr>
+              <td><span class="code-tag ${g.tagClass}" style="padding:2px 6px;font-size:11px">${g.name}</span></td>
+              <td class="tabular-nums" style="font-weight:600;color:#0f172a">${esc(row.issue)}</td>
+              <td class="tabular-nums" style="color:#475569">${esc(row.date)}</td>
+              <td>${row.ref ? (refParsed && !refParsed.error ? renderBallsHtml(row.game, refParsed, { sm: true }) : `<span class="tabular-nums">${esc(row.ref)}</span>`) : `<span style="color:#cbd5e1">-</span>`}</td>
+              <td>${row.actual ? (actualParsed && !actualParsed.error ? renderBallsHtml(row.game, actualParsed, { sm: true }) : `<span class="tabular-nums">${esc(row.actual)}</span>`) : `<span style="color:#b45309">待补录</span>`}</td>
+              <td>${checkCell}</td>
+              <td class="td-note" title="${esc(row.note)}">${esc(row.note || '-')}</td>
+              <td class="td-right">
+                <div style="display:inline-flex;gap:6px">
+                  <button data-row-action="check" data-id="${esc(row.id)}" type="button" class="btn btn-sm">核对</button>
+                  <button data-row-action="edit" data-id="${esc(row.id)}" type="button" class="btn btn-sm">编辑</button>
+                  <button data-row-action="delete" data-id="${esc(row.id)}" type="button" class="btn btn-sm btn-danger-soft">删除</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function openRecordModal(row = null) {
+        const bj = getBeijingParts();
+        document.getElementById('modal-title').textContent = row ? '编辑记录' : '新增记录';
+        document.getElementById('form-id').value = row ? row.id : '';
+        document.getElementById('form-game').value = row ? row.game : (state.filter !== 'ALL' ? state.filter : 'SSQ');
+        document.getElementById('form-date').value = row ? row.date : bj.dateStr;
+        document.getElementById('form-issue').value = row ? row.issue : estimateNextIssue(document.getElementById('form-game').value);
+        document.getElementById('form-ref').value = row ? row.ref : '';
+        document.getElementById('form-actual').value = row ? row.actual : '';
+        document.getElementById('form-note').value = row ? row.note : '';
+        document.getElementById('record-modal').classList.add('open');
+      }
+
+      function closeRecordModal() { document.getElementById('record-modal').classList.remove('open'); }
+      function openResetModal() { document.getElementById('reset-modal').classList.add('open'); }
+      function closeResetModal() { document.getElementById('reset-modal').classList.remove('open'); }
+
+      function exportCsv() {
+        const header = ['彩种代码', '彩种名称', '期号', '日期', '参考号', '实际开奖号', '核对结果', '备注'];
+        const rows = state.records
+          .slice()
+          .sort((a, b) => b.date.localeCompare(a.date) || b.issue.localeCompare(a.issue))
+          .map(r => {
+            const g = GAMES[r.game] || GAMES.SSQ;
+            let status = '待开奖';
+            if (r.ref && r.actual) {
+              const ev = evaluateMatch(r.game, r.ref, r.actual);
+              status = ev.ok ? `${ev.tier} (${ev.summary})` : '格式待检查';
+            } else if (r.actual) {
+              status = '已开奖';
+            }
+            return [r.game, g.name, r.issue, r.date, r.ref || '', r.actual || '', status, r.note || ''];
+          });
+
+        const csvContent = '\uFEFF' + [header, ...rows]
+          .map(cols => cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+          .join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `四彩种追踪台账_${getBeijingParts().dateStr}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已导出 CSV 台账');
+      }
+
+      document.getElementById('btn-gen-tonight').addEventListener('click', () => {
+        const bj = getBeijingParts();
+        const tonight = GAME_ORDER.filter(code => GAMES[code].drawDays.includes(bj.weekday));
+        tonight.forEach(code => {
+          state.generated[code] = generateTicket(code);
+          state.lastPopped.add(code);
+        });
+        saveState();
+        renderGenerator();
+        showToast(`已为今晚开奖的 ${tonight.length} 个彩种生成 1 注参考号`);
+      });
+
+      document.getElementById('btn-gen-all').addEventListener('click', () => {
+        GAME_ORDER.forEach(code => {
+          state.generated[code] = generateTicket(code);
+          state.lastPopped.add(code);
+        });
+        saveState();
+        renderGenerator();
+        showToast('已重随全部四个彩种参考号');
+      });
+
+      document.getElementById('generator-grid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const code = btn.dataset.game;
+        if (action === 'reroll') {
+          state.generated[code] = generateTicket(code);
+          state.lastPopped.add(code);
+          saveState();
+          renderGenerator();
+          showToast(`${GAMES[code].name}已重随`);
+        } else if (action === 'copy') {
+          const text = `${GAMES[code].name} ${formatTicket(code, state.generated[code])}`;
+          copyText(text, `已复制：${text}`);
+        } else if (action === 'track') {
+          const bj = getBeijingParts();
+          state.records.unshift({
+            id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            game: code,
+            issue: estimateNextIssue(code) || bj.dateStr.replace(/-/g, ''),
+            date: bj.dateStr,
+            ref: formatTicket(code, state.generated[code]),
+            actual: '',
+            note: '娱乐参考号（待核对）'
+          });
+          saveState();
+          renderLedger();
+          showToast(`已将 ${GAMES[code].name} 参考号记入追踪台账`);
+        }
+      });
+
+      document.getElementById('checker-game').addEventListener('change', renderChecker);
+      document.getElementById('checker-ref').addEventListener('input', renderChecker);
+      document.getElementById('checker-actual').addEventListener('input', renderChecker);
+      document.getElementById('btn-checker-clear').addEventListener('click', () => {
+        document.getElementById('checker-ref').value = '';
+        document.getElementById('checker-actual').value = '';
+        renderChecker();
+      });
+      document.getElementById('btn-checker-sample').addEventListener('click', () => {
+        const code = document.getElementById('checker-game').value;
+        document.getElementById('checker-ref').value = formatTicket(code, state.generated[code]);
+        const latest = getLatestDraw(code);
+        if (latest && !document.getElementById('checker-actual').value.trim()) {
+          document.getElementById('checker-actual').value = latest.actual;
+        }
+        renderChecker();
+        showToast('已填入当前参考号');
+      });
+
+      document.getElementById('ledger-filters').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        renderLedger();
+      });
+
+      document.getElementById('ledger-tbody').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-row-action]');
+        if (!btn) return;
+        const action = btn.dataset.rowAction;
+        const id = btn.dataset.id;
+        const row = state.records.find(r => r.id === id);
+        if (!row) return;
+        if (action === 'check') {
+          document.getElementById('checker-game').value = row.game;
+          document.getElementById('checker-ref').value = row.ref || formatTicket(row.game, state.generated[row.game]);
+          document.getElementById('checker-actual').value = row.actual || '';
+          renderChecker();
+          document.getElementById('checker-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(`已载入 ${GAMES[row.game].name} ${row.issue} 期至核对器`);
+        } else if (action === 'edit') {
+          openRecordModal(row);
+        } else if (action === 'delete') {
+          state.records = state.records.filter(r => r.id !== id);
+          saveState();
+          renderClockAndBoard();
+          renderLedger();
+          showToast('已删除该条记录');
+        }
+      });
+
+      document.getElementById('btn-add-record').addEventListener('click', () => openRecordModal(null));
+      document.getElementById('btn-modal-close').addEventListener('click', closeRecordModal);
+      document.getElementById('btn-modal-cancel').addEventListener('click', closeRecordModal);
+      document.getElementById('form-game').addEventListener('change', () => {
+        if (!document.getElementById('form-id').value) {
+          document.getElementById('form-issue').value = estimateNextIssue(document.getElementById('form-game').value);
+        }
+      });
+      document.getElementById('record-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('form-id').value;
+        const payload = {
+          game: document.getElementById('form-game').value,
+          date: document.getElementById('form-date').value,
+          issue: document.getElementById('form-issue').value.trim(),
+          ref: document.getElementById('form-ref').value.trim(),
+          actual: document.getElementById('form-actual').value.trim(),
+          note: document.getElementById('form-note').value.trim()
+        };
+        if (id) {
+          const idx = state.records.findIndex(r => r.id === id);
+          if (idx !== -1) state.records[idx] = { ...state.records[idx], ...payload };
+          showToast('记录已更新');
+        } else {
+          state.records.unshift({ id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, ...payload });
+          showToast('已新增记录');
+        }
+        saveState();
+        closeRecordModal();
+        renderClockAndBoard();
+        renderLedger();
+      });
+
+      document.getElementById('record-modal').addEventListener('click', e => {
+        if (e.target.id === 'record-modal') closeRecordModal();
+      });
+      document.getElementById('reset-modal').addEventListener('click', e => {
+        if (e.target.id === 'reset-modal') closeResetModal();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+      document.getElementById('btn-reset-data').addEventListener('click', openResetModal);
+      document.getElementById('btn-reset-cancel').addEventListener('click', closeResetModal);
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        state.records = JSON.parse(JSON.stringify(SEED_RECORDS));
+        state.generated = {
+          SSQ: generateTicket('SSQ'),
+          DLT: generateTicket('DLT'),
+          PL3: generateTicket('PL3'),
+          FC3D: generateTicket('FC3D')
+        };
+        saveState();
+        closeResetModal();
+        renderClockAndBoard();
+        renderGenerator();
+        renderLedger();
+        showToast('已重置为预置开奖数据');
+      });
+
+      renderClockAndBoard();
+      renderGenerator();
+      renderChecker();
+      renderLedger();
+      setInterval(renderClockAndBoard, 1000);
+    })();
+  </script>
+</body>
+</html>
